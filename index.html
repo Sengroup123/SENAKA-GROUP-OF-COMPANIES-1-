@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#080c18">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Senaka Group">
+<title>SENAKA GROUP — Operations Hub</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+/* ═══════════════════════════════════════════
+   SENAKA GROUP — OPERATIONS HUB THEME
+   ═══════════════════════════════════════════ */
+:root {
+  --bg: #080c18;
+  --bg2: #0c1120;
+  --card: #0f1729;
+  --card2: #111e35;
+  --card-hover: #142038;
+  --accent: #2563eb;
+  --accent2: #7c3aed;
+  --highlight: #a78bfa;
+  --text: #e2e8f0;
+  --muted: #64748b;
+  --muted2: #94a3b8;
+  --border: rgba(124,58,237,0.18);
+  --border2: rgba(37,99,235,0.25);
+  --good: #34d399;
+  --good-dim: rgba(52,211,153,0.12);
+  --warn: #fbbf24;
+  --warn-dim: rgba(251,191,36,0.12);
+  --critical: #f87171;
+  --critical-dim: rgba(248,113,113,0.12);
+  --idle: #64748b;
+  --info: #3b82f6;
+  --font: Georgia, 'Times New Roman', Times, serif;
+  --font-mono: 'Courier New', monospace;
+  --radius: 12px;
+  --sidebar-w: 260px;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body {
+  font-family: var(--font); background: var(--bg); color: var(--text);
+  min-height: 100vh; overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: rgba(124,58,237,0.4); border-radius: 2px; }
+
+/* ─── LOADING SCREEN ─── */
+#loading-screen {
+  position: fixed; inset: 0; z-index: 9999; background: var(--bg);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  transition: opacity 0.5s;
+}
+#loading-screen.hide { opacity: 0; pointer-events: none; }
+.ls-logo { display:flex; align-items:center; gap:14px; margin-bottom:28px; }
+.ls-logo-icon {
+  width:48px; height:48px; background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border-radius:12px; display:flex; align-items:center; justify-content:center;
+  font-size:22px;
+}
+.ls-logo-text { font-size:22px; font-weight:bold; letter-spacing:3px; color:var(--text); }
+.ls-logo-sub { font-size:10px; color:var(--highlight); letter-spacing:4px; margin-top:2px; }
+.ls-spinner {
+  width:36px; height:36px; border:2px solid rgba(124,58,237,0.2);
+  border-top-color: var(--accent); border-radius:50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ─── LAYOUT ─── */
+.layout {
+  display: grid;
+  grid-template-columns: var(--sidebar-w) 1fr;
+  grid-template-rows: 56px 1fr;
+  min-height: 100vh;
+}
+
+/* ─── TOP BAR ─── */
+.topbar {
+  grid-column: 1 / -1;
+  background: rgba(8,12,24,0.96); backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; padding: 0 20px; gap: 16px;
+  position: sticky; top: 0; z-index: 100;
+}
+.topbar .hamburger {
+  font-size: 20px; cursor: pointer; color: var(--muted2); background: none;
+  border: none; padding: 4px 8px; border-radius: 6px; transition: all 0.2s;
+}
+.topbar .hamburger:hover { background: rgba(255,255,255,0.05); color: var(--text); }
+.topbar .brand-group { display:flex; align-items:center; gap:10px; }
+.topbar .brand-icon {
+  width:32px; height:32px; background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:14px;
+}
+.topbar .brand-name { font-size:14px; font-weight:bold; letter-spacing:2px; color:var(--text); }
+.topbar .brand-sub { font-size:9px; color:var(--highlight); letter-spacing:3px; }
+.topbar .spacer { flex:1; }
+.topbar .clock {
+  font-family: var(--font-mono); font-size:13px; color: var(--muted2);
+  background: rgba(255,255,255,0.04); padding:6px 12px; border-radius:8px;
+  border: 1px solid var(--border); white-space: nowrap;
+}
+.topbar .settings-btn {
+  width:36px; height:36px; border-radius:8px; border:1px solid var(--border);
+  background: transparent; color: var(--muted2); font-size:16px; cursor:pointer;
+  transition: all 0.2s; display:flex; align-items:center; justify-content:center;
+}
+.topbar .settings-btn:hover { border-color: var(--accent); color: var(--text); background: rgba(37,99,235,0.1); }
+
+/* ─── SIDEBAR ─── */
+.sidebar {
+  background: var(--bg2); border-right: 1px solid var(--border);
+  overflow-y: auto; position: sticky; top: 56px; height: calc(100vh - 56px);
+  display: flex; flex-direction: column;
+}
+
+.sidebar-section { padding: 20px 12px 8px; }
+.sidebar-section-label {
+  font-size: 9px; letter-spacing: 2px; color: var(--muted); font-weight: bold;
+  padding: 0 8px; margin-bottom: 4px; text-transform: uppercase;
+}
+
+.nav-item {
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+  cursor: pointer; color: var(--muted2); border-radius: 8px; margin-bottom: 2px;
+  transition: all 0.2s; position: relative; border: 1px solid transparent;
+}
+.nav-item:hover { background: rgba(37,99,235,0.08); color: var(--text); }
+.nav-item.active {
+  background: rgba(37,99,235,0.12); color: var(--text);
+  border-color: rgba(37,99,235,0.25);
+}
+.nav-item .ni-icon { font-size:17px; width:24px; text-align:center; flex-shrink:0; }
+.nav-item .ni-label { font-size:13px; flex:1; }
+.nav-item .ni-badge {
+  font-size:9px; font-weight:bold; padding:2px 6px; border-radius:10px;
+  background: var(--warn-dim); color: var(--warn); border: 1px solid rgba(251,191,36,0.3);
+}
+.nav-item .ni-badge.critical { background: var(--critical-dim); color: var(--critical); border-color: rgba(248,113,113,0.3); }
+
+/* DATA FRESHNESS section in sidebar */
+.freshness-section { padding: 12px; margin-top: auto; border-top: 1px solid var(--border); }
+.freshness-title { font-size: 9px; letter-spacing: 2px; color: var(--muted); margin-bottom: 8px; text-transform: uppercase; padding: 0 4px; }
+.freshness-item {
+  display: flex; align-items: center; gap: 8px; padding: 5px 4px; font-size:11px; color: var(--muted2);
+}
+.freshness-item .dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
+.freshness-item .dot.ok { background: var(--good); }
+.freshness-item .dot.warn { background: var(--warn); animation: pulse 2s infinite; }
+.freshness-item .dot.bad { background: var(--critical); animation: pulse 1.5s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+.freshness-item .fi-label { flex:1; }
+.freshness-item .fi-time { font-size:9px; color: var(--muted); }
+
+.sidebar-footer { padding:12px; border-top:1px solid var(--border); }
+.sidebar-footer .designer { font-size:10px; color: var(--muted); text-align:center; }
+.sidebar-footer .designer span { color: var(--highlight); }
+.sidebar-footer .refresh-time { font-size:9px; color: var(--muted); text-align:center; margin-top:4px; }
+
+/* ─── MAIN CONTENT ─── */
+.main { overflow-y: auto; background: var(--bg); padding: 28px 28px 40px; }
+.page { display: none; animation: fadeIn 0.3s; }
+.page.active { display: block; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+
+/* ─── PAGE HEADER ─── */
+.page-header { margin-bottom: 24px; }
+.page-header-top { display:flex; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:8px; }
+.page-title { display:flex; align-items:center; gap:10px; }
+.page-title h1 { font-size:26px; color: var(--text); font-weight:bold; }
+.page-subtitle { font-size:13px; color: var(--muted2); margin-bottom:10px; }
+.page-meta { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+.status-pill {
+  display:inline-flex; align-items:center; gap:6px; padding:4px 12px;
+  border-radius:20px; font-size:11px; font-weight:bold; border: 1px solid;
+}
+.status-pill.ok { background: var(--good-dim); color: var(--good); border-color: rgba(52,211,153,0.3); }
+.status-pill.warn { background: var(--warn-dim); color: var(--warn); border-color: rgba(251,191,36,0.3); }
+.status-pill.dot { width:6px; height:6px; border-radius:50%; display:inline-block; }
+.data-owner {
+  display:inline-flex; align-items:center; gap:5px; font-size:11px; color: var(--muted2);
+}
+.data-owner .avatar {
+  width:18px; height:18px; border-radius:50%;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  display:flex; align-items:center; justify-content:center; font-size:9px;
+}
+
+/* ─── COMPANY SELECTOR ─── */
+.company-selector-wrap {
+  background: var(--card); border: 1px solid var(--border2); border-radius: var(--radius);
+  padding: 14px 18px; margin-bottom: 20px; display:flex; align-items:center; gap:14px;
+}
+.company-selector-wrap label { font-size:12px; color: var(--muted2); white-space:nowrap; }
+.company-select {
+  padding: 8px 32px 8px 14px; border-radius: 8px; border: 1px solid var(--border2);
+  background: var(--bg2); color: var(--text); font-family: var(--font); font-size:13px;
+  appearance: none; cursor: pointer; min-width: 180px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 10px center;
+}
+.company-select:focus { outline: none; border-color: var(--accent); }
+
+/* ─── SUMMARY CARDS ─── */
+.summary-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px;
+}
+.metric-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 20px; position: relative; overflow: hidden; transition: border-color 0.2s;
+}
+.metric-card:hover { border-color: var(--border2); }
+.metric-card .mc-top { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:12px; }
+.metric-card .mc-icon {
+  width:40px; height:40px; border-radius:10px; display:flex; align-items:center;
+  justify-content:center; font-size:18px;
+}
+.metric-card.green-card { border-top: 2px solid var(--good); }
+.metric-card.red-card { border-top: 2px solid var(--critical); }
+.metric-card.blue-card { border-top: 2px solid var(--accent); }
+.metric-card.purple-card { border-top: 2px solid var(--accent2); }
+.metric-card.green-card .mc-icon { background: var(--good-dim); }
+.metric-card.red-card .mc-icon { background: var(--critical-dim); }
+.metric-card.blue-card .mc-icon { background: rgba(37,99,235,0.12); }
+.metric-card.purple-card .mc-icon { background: rgba(124,58,237,0.12); }
+.metric-card .mc-value { font-size:22px; font-weight:bold; line-height:1.1; margin-bottom:4px; }
+.metric-card.green-card .mc-value { color: var(--good); }
+.metric-card.red-card .mc-value { color: var(--critical); }
+.metric-card.blue-card .mc-value { color: var(--info); }
+.metric-card.purple-card .mc-value { color: var(--highlight); }
+.metric-card .mc-label { font-size:10px; color: var(--muted); letter-spacing:0.5px; text-transform:uppercase; }
+
+/* ─── CHART PANELS ─── */
+.charts-row { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; margin-bottom: 14px; }
+.chart-panel {
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px;
+}
+.chart-panel .cp-title { font-size:11px; letter-spacing:1px; color: var(--highlight); font-weight:bold; text-transform:uppercase; margin-bottom:4px; }
+.chart-panel .cp-sub { font-size:11px; color: var(--muted); margin-bottom:16px; }
+.chart-panel canvas { width:100%!important; }
+
+/* ─── DATA TABLE ─── */
+.table-panel {
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+  overflow: hidden; margin-bottom: 14px;
+}
+.table-panel .tp-header {
+  padding: 16px 20px; border-bottom: 1px solid var(--border);
+  display:flex; align-items:center; justify-content:space-between;
+}
+.table-panel .tp-title { font-size:13px; color: var(--text); font-weight:bold; }
+.table-panel .tp-count { font-size:11px; color: var(--muted); }
+.data-table { width:100%; border-collapse:collapse; font-size:12px; }
+.data-table thead th {
+  background: rgba(37,99,235,0.06); color: var(--muted2); padding: 10px 16px;
+  text-align:left; font-size:10px; letter-spacing:1px; text-transform:uppercase;
+  border-bottom: 1px solid var(--border); white-space:nowrap; font-weight:normal;
+}
+.data-table tbody td {
+  padding: 11px 16px; border-bottom: 1px solid rgba(124,58,237,0.06);
+  color: var(--text); white-space:nowrap;
+}
+.data-table tbody tr { transition: background 0.15s; }
+.data-table tbody tr:hover { background: rgba(37,99,235,0.05); }
+.data-table tbody tr:last-child td { border-bottom: none; }
+.amt { font-family: var(--font-mono); font-size:12px; }
+.amt.pos { color: var(--good); }
+.amt.neg { color: var(--critical); }
+
+/* Badges */
+.badge {
+  display:inline-flex; align-items:center; gap:4px; padding:3px 9px;
+  border-radius:20px; font-size:10px; font-weight:bold; border:1px solid;
+}
+.badge.good { background: var(--good-dim); color: var(--good); border-color:rgba(52,211,153,0.3); }
+.badge.warn { background: var(--warn-dim); color: var(--warn); border-color:rgba(251,191,36,0.3); }
+.badge.bad { background: var(--critical-dim); color: var(--critical); border-color:rgba(248,113,113,0.3); }
+.badge.info { background: rgba(37,99,235,0.1); color: var(--info); border-color:rgba(37,99,235,0.3); }
+.badge.purple { background: rgba(124,58,237,0.1); color: var(--highlight); border-color:rgba(124,58,237,0.3); }
+
+/* ─── OTHER PAGES (retain original styling enhanced) ─── */
+.summary-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; margin-bottom:20px; }
+.summary-card {
+  background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:16px; position:relative; overflow:hidden;
+}
+.summary-card::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; }
+.summary-card.blue::before { background:var(--accent); }
+.summary-card.purple::before { background:var(--accent2); }
+.summary-card.green::before { background:var(--good); }
+.summary-card.amber::before { background:var(--warn); }
+.summary-card.red::before { background:var(--critical); }
+.summary-card .sc-label { font-size:10px; color:var(--muted); margin-bottom:6px; text-transform:uppercase; letter-spacing:0.5px; }
+.summary-card .sc-value { font-size:18px; font-weight:bold; color:var(--text); }
+.summary-card .sc-sub { font-size:10px; color:var(--muted); margin-top:4px; }
+
+.chart-card { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:18px; margin-bottom:14px; }
+.chart-card .cc-title { font-size:11px; color:var(--highlight); margin-bottom:12px; font-weight:bold; text-transform:uppercase; letter-spacing:1px; }
+.chart-card canvas { width:100%!important; max-height:280px; }
+
+.data-table-wrap { overflow-x:auto; margin-bottom:14px; }
+.progress-bar { height:6px; background:rgba(124,58,237,0.1); border-radius:3px; overflow:hidden; }
+.progress-bar .fill { height:100%; border-radius:3px; transition:width 1s ease; }
+.filter-bar { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+.filter-btn {
+  padding:6px 14px; border-radius:20px; border:1px solid var(--border);
+  background:transparent; color:var(--muted); font-family:var(--font); font-size:12px; cursor:pointer; transition:all 0.2s;
+}
+.filter-btn:hover { border-color:var(--accent); color:var(--text); }
+.filter-btn.active { background:var(--accent); border-color:var(--accent); color:#fff; }
+.detail-panel {
+  background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+  padding:16px; margin-bottom:14px; display:none; border-top:2px solid var(--accent);
+}
+.detail-panel.show { display:block; animation:fadeIn 0.3s; }
+.detail-panel .dp-title { font-size:14px; color:var(--highlight); margin-bottom:10px; font-weight:bold; }
+.detail-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.detail-grid .dg-item .dg-label { font-size:10px; color:var(--muted); }
+.detail-grid .dg-item .dg-value { font-size:14px; color:var(--text); font-weight:bold; }
+.fuel-tank-container { display:flex; gap:16px; flex-wrap:wrap; justify-content:center; margin-bottom:14px; }
+.fuel-tank { width:70px; text-align:center; }
+.fuel-tank .tank-body { width:50px; height:100px; margin:0 auto; border:2px solid var(--border); border-radius:6px; position:relative; overflow:hidden; background:rgba(10,14,26,0.5); }
+.fuel-tank .tank-fill { position:absolute; bottom:0; left:0; right:0; transition:height 1s ease; border-radius:0 0 4px 4px; }
+.fuel-tank .tank-pct { font-size:12px; font-weight:bold; color:var(--text); margin-top:4px; }
+.fuel-tank .tank-label { font-size:10px; color:var(--muted); margin-top:2px; }
+.select-wrap select {
+  padding:8px 12px; border-radius:6px; border:1px solid var(--border); background:var(--card);
+  color:var(--text); font-family:var(--font); font-size:12px; width:100%; max-width:300px; appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat; background-position:right 10px center;
+}
+
+/* Config modal */
+.config-modal { position:fixed; inset:0; z-index:300; background:rgba(0,0,0,0.75); display:none; align-items:center; justify-content:center; padding:20px; }
+.config-modal.show { display:flex; }
+.config-box { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:28px; max-width:440px; width:100%; }
+.config-box h2 { font-size:18px; color:var(--highlight); margin-bottom:18px; }
+.config-box label { display:block; font-size:12px; color:var(--muted); margin-bottom:4px; }
+.config-box input { width:100%; padding:10px; margin-bottom:14px; border-radius:6px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-family:var(--font); font-size:13px; }
+.config-box .btn-row { display:flex; gap:8px; }
+.btn-primary { flex:1; padding:10px; border-radius:6px; border:none; background:var(--accent); color:#fff; font-family:var(--font); font-size:13px; cursor:pointer; }
+.btn-secondary { flex:1; padding:10px; border-radius:6px; border:1px solid var(--border); background:transparent; color:var(--muted); font-family:var(--font); font-size:13px; cursor:pointer; }
+
+/* Mobile bottom nav */
+.bottom-nav {
+  display:none; position:fixed; bottom:0; left:0; right:0; z-index:100;
+  background:rgba(12,17,32,0.96); backdrop-filter:blur(12px);
+  border-top:1px solid var(--border);
+  justify-content:space-around; padding:6px 0 env(safe-area-inset-bottom,6px) 0;
+}
+.bottom-nav .bn-item {
+  display:flex; flex-direction:column; align-items:center; gap:2px;
+  padding:4px 8px; cursor:pointer; color:var(--muted); font-size:18px;
+  transition:color 0.2s; border:none; background:none;
+}
+.bottom-nav .bn-item.active { color:var(--accent); }
+.bottom-nav .bn-item .bn-label { font-size:9px; font-family:var(--font); }
+
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { display:none; }
+  .main { padding: 16px 14px 80px; }
+  .summary-grid { grid-template-columns: repeat(2, 1fr); }
+  .charts-row { grid-template-columns: 1fr; }
+  .bottom-nav { display:flex; }
+}
+@media (max-width: 500px) {
+  .summary-grid { grid-template-columns: 1fr 1fr; }
+  .metric-card .mc-value { font-size: 16px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Loading Screen -->
+<div id="loading-screen">
+  <div class="ls-logo">
+    <div class="ls-logo-icon">🏗</div>
+    <div>
+      <div class="ls-logo-text">SENAKA GROUP</div>
+      <div class="ls-logo-sub">OPERATIONS HUB</div>
+    </div>
+  </div>
+  <div class="ls-spinner"></div>
+  <div style="color:var(--muted);font-size:11px;margin-top:14px;letter-spacing:1px;">Initialising Dashboard…</div>
+</div>
+
+<!-- Config Modal -->
+<div class="config-modal" id="configModal">
+  <div class="config-box">
+    <h2>⚙ Dashboard Settings</h2>
+    <label>Google Sheet ID</label>
+    <input type="text" id="sheetIdInput" placeholder="Paste your Google Sheet ID here">
+    <div style="font-size:11px;color:var(--muted);margin:-10px 0 14px;">
+      Find this in your sheet URL: docs.google.com/spreadsheets/d/<strong style="color:var(--highlight)">THIS_PART</strong>/edit
+    </div>
+    <label>Google API Key (optional, for private sheets)</label>
+    <input type="text" id="apiKeyInput" placeholder="AIzaSy...">
+    <div class="btn-row">
+      <button class="btn-secondary" onclick="closeConfig()">Cancel</button>
+      <button class="btn-primary" onclick="saveConfig()">Save & Reload</button>
+    </div>
+  </div>
+</div>
+
+<!-- LAYOUT -->
+<div class="layout">
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <button class="hamburger" onclick="toggleSidebar()" aria-label="Menu">☰</button>
+    <div class="brand-group">
+      <div class="brand-icon">🏗</div>
+      <div>
+        <div class="brand-name">SENAKA GROUP</div>
+        <div class="brand-sub">OPERATIONS HUB</div>
+      </div>
+    </div>
+    <div class="spacer"></div>
+    <div class="clock" id="topClock">--:--:-- --- -- --- ----</div>
+    <button class="settings-btn" onclick="openConfig()" title="Settings">⚙</button>
+  </div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Financial</div>
+      <div class="nav-item active" data-page="bank" onclick="switchPage('bank')">
+        <span class="ni-icon">🏦</span><span class="ni-label">Bank Position</span>
+      </div>
+      <div class="nav-item" data-page="cash" onclick="switchPage('cash')">
+        <span class="ni-icon">💵</span><span class="ni-label">Cash in Hand</span>
+        <span class="ni-badge" id="cash-stale-badge" style="display:none">1d</span>
+      </div>
+      <div class="nav-item" data-page="invoices" onclick="switchPage('invoices')">
+        <span class="ni-icon">📄</span><span class="ni-label">Invoice Receivables</span>
+      </div>
+      <div class="nav-item" data-page="loans" onclick="switchPage('loans')">
+        <span class="ni-icon">🏛</span><span class="ni-label">Finance Liability</span>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Operations</div>
+      <div class="nav-item" data-page="tenders" onclick="switchPage('tenders')">
+        <span class="ni-icon">🏭</span><span class="ni-label">PS Pole Production</span>
+      </div>
+      <div class="nav-item" data-page="vehicles" onclick="switchPage('vehicles')">
+        <span class="ni-icon">🚛</span><span class="ni-label">Vehicle Fleet</span>
+        <span class="ni-badge critical" id="vehicle-stale-badge" style="display:none">2d</span>
+      </div>
+      <div class="nav-item" data-page="fuel" onclick="switchPage('fuel')">
+        <span class="ni-icon">⛽</span><span class="ni-label">Filling Station</span>
+      </div>
+    </div>
+
+    <div class="freshness-section">
+      <div class="freshness-title">Data Freshness</div>
+      <div id="freshnessList"></div>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="designer">Designed &amp; Developed by <span>Kusal</span></div>
+      <div class="refresh-time" id="lastRefresh">Not yet refreshed</div>
+    </div>
+
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- ═══ PAGE: BANK POSITION ═══ -->
+    <div class="page active" id="page-bank">
+
+      <div class="page-header">
+        <div class="page-header-top">
+          <div class="page-title">
+            <span style="font-size:28px">🏦</span>
+            <h1>Bank Position</h1>
+          </div>
+        </div>
+        <div class="page-subtitle">Live balances across all banking institutions</div>
+        <div class="page-meta">
+          <span class="status-pill ok" id="bank-status-pill">● Up to Date</span>
+          <span class="data-owner">
+            <span class="avatar">S</span>
+            <span>Data: <span id="bank-owner">Sanduni</span></span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Company Selector -->
+      <div class="company-selector-wrap">
+        <label>Company:</label>
+        <select class="company-select" id="companySelect" onchange="renderBank()">
+          <option value="All">All Companies</option>
+          <option value="Senaka Zenn">Senaka Zenn</option>
+          <option value="Senaka Builders">Senaka Builders</option>
+        </select>
+      </div>
+
+      <!-- 4 Metric Cards -->
+      <div class="summary-grid" id="bank-metrics"></div>
+
+      <!-- Charts Row -->
+      <div class="charts-row">
+        <div class="chart-panel">
+          <div class="cp-title">Account Balances</div>
+          <div class="cp-sub">Log scale · Sorted by amount · Red = overdrawn/unfavorable</div>
+          <canvas id="bankLogBarChart" height="260"></canvas>
+        </div>
+        <div class="chart-panel">
+          <div class="cp-title">Bank Distribution</div>
+          <div class="cp-sub">By institution</div>
+          <canvas id="bankDistChart" height="260"></canvas>
+        </div>
+      </div>
+
+      <!-- Account Type row -->
+      <div class="charts-row" style="grid-template-columns:1fr 1fr;">
+        <div class="chart-panel">
+          <div class="cp-title">Account Type Mix</div>
+          <div class="cp-sub">By account category</div>
+          <canvas id="bankTypeChart" height="200"></canvas>
+        </div>
+        <div class="chart-panel">
+          <div class="cp-title">Favorable vs Unfavorable</div>
+          <div class="cp-sub">Credit vs overdrawn positions</div>
+          <canvas id="bankCreditDebit" height="200"></canvas>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="table-panel">
+        <div class="tp-header">
+          <div class="tp-title">All Bank Accounts</div>
+          <div class="tp-count" id="bank-table-count">— accounts</div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Bank</th>
+                <th>Account Type</th>
+                <th>Account Number</th>
+                <th>Balance (LKR)</th>
+                <th>Last Updated</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="bankTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ PAGE: CASH IN HAND ═══ -->
+    <div class="page" id="page-cash">
+      <div class="page-header">
+        <h1>💵 Cash in Hand</h1>
+        <div style="font-size:12px;color:var(--muted);margin-top:4px;" id="cash-freshness">◉ Loading…</div>
+      </div>
+      <div class="summary-row" id="cash-summary"></div>
+      <div class="chart-card"><div class="cc-title">Cash Distribution</div><canvas id="cashDonut"></canvas></div>
+      <div class="chart-card"><div class="cc-title">Cash by Location</div><canvas id="cashBarChart"></canvas></div>
+      <div class="data-table-wrap">
+        <table class="data-table" style="background:var(--card);border-radius:var(--radius);overflow:hidden;">
+          <thead><tr><th>Cash Float Name</th><th>Balance (Rs.)</th><th>Updated</th></tr></thead>
+          <tbody id="cashTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ═══ PAGE: INVOICE RECEIVABLES ═══ -->
+    <div class="page" id="page-invoices">
+      <div class="page-header">
+        <h1>📄 Invoice Receivables</h1>
+        <div style="font-size:12px;color:var(--muted);margin-top:4px;" id="inv-freshness">◉ Loading…</div>
+      </div>
+      <div class="summary-row" id="inv-summary"></div>
+      <div class="chart-card"><div class="cc-title">Age Analysis</div><canvas id="invAgeChart"></canvas></div>
+      <div class="chart-card"><div class="cc-title">Receivables by Tender</div><canvas id="invTenderChart"></canvas></div>
+      <div class="detail-panel" id="inv-detail">
+        <div class="dp-title" id="inv-detail-title">Invoice Details</div>
+        <div class="detail-grid" id="inv-detail-grid"></div>
+      </div>
+      <div class="data-table-wrap">
+        <table class="data-table" style="background:var(--card);border-radius:var(--radius);overflow:hidden;">
+          <thead><tr><th>Invoice#</th><th>Date</th><th>Amount</th><th>Age</th><th>Status</th></tr></thead>
+          <tbody id="invTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ═══ PAGE: FINANCE LIABILITY ═══ -->
+    <div class="page" id="page-loans">
+      <div class="page-header">
+        <h1>🏛 Finance Liability Status</h1>
+        <div style="font-size:12px;color:var(--muted);margin-top:4px;" id="loan-freshness">◉ Loading…</div>
+      </div>
+      <div class="summary-row" id="loan-summary"></div>
+      <div class="chart-card"><div class="cc-title">Repayment Progress</div><canvas id="loanRepayChart"></canvas></div>
+      <div class="chart-card"><div class="cc-title">Outstanding by Lender</div><canvas id="loanPieChart"></canvas></div>
+      <div class="detail-panel" id="loan-detail">
+        <div class="dp-title" id="loan-detail-title">Loan Details</div>
+        <div class="detail-grid" id="loan-detail-grid"></div>
+        <div style="margin-top:12px">
+          <div class="cc-title">Repayment Progress</div>
+          <div class="progress-bar" style="height:10px;margin-top:6px;"><div class="fill" id="loan-detail-progress" style="background:var(--good);width:0%"></div></div>
+          <div style="font-size:11px;color:var(--muted);margin-top:4px" id="loan-detail-pct"></div>
+        </div>
+      </div>
+      <div class="data-table-wrap">
+        <table class="data-table" style="background:var(--card);border-radius:var(--radius);overflow:hidden;">
+          <thead><tr><th>Bank</th><th>Account</th><th>Granted</th><th>Outstanding</th><th>Age</th></tr></thead>
+          <tbody id="loanTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ═══ PAGE: TENDER / PRODUCTION ═══ -->
+    <div class="page" id="page-tenders">
+      <div class="page-header">
+        <h1>🏭 PS Pole Production</h1>
+        <div style="font-size:12px;color:var(--muted);margin-top:4px;" id="tender-freshness">◉ Loading…</div>
+      </div>
+      <div class="filter-bar" id="tenderSiteFilter"></div>
+      <div class="filter-bar" id="tenderStatusFilter"></div>
+      <div class="summary-row" id="tender-summary"></div>
+      <div class="chart-card"><div class="cc-title">Production Progress by Tender</div><canvas id="tenderProgressChart"></canvas></div>
+      <div class="detail-panel" id="tender-detail">
+        <div class="dp-title" id="tender-detail-title">Tender Details</div>
+        <div class="detail-grid" id="tender-detail-grid"></div>
+        <div style="margin-top:12px">
+          <div class="progress-bar" style="height:10px;"><div class="fill" id="tender-detail-progress" style="background:var(--accent);width:0%"></div></div>
+          <div style="font-size:11px;color:var(--muted);margin-top:4px" id="tender-detail-pct"></div>
+        </div>
+      </div>
+      <div class="data-table-wrap">
+        <table class="data-table" style="background:var(--card);border-radius:var(--radius);overflow:hidden;">
+          <thead><tr><th>Site</th><th>Tender</th><th>Pole</th><th>Status</th><th>Progress</th></tr></thead>
+          <tbody id="tenderTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ═══ PAGE: VEHICLE FLEET ═══ -->
+    <div class="page" id="page-vehicles">
+      <div class="page-header">
+        <h1>🚛 Vehicle Fleet</h1>
+        <div style="font-size:12px;color:var(--muted);margin-top:4px;" id="vehicle-freshness">◉ Loading…</div>
+      </div>
+      <div class="select-wrap" style="margin-bottom:14px;">
+        <select id="vehicleSelect" onchange="renderVehicleDetail()">
+          <option value="">— Select Vehicle —</option>
+        </select>
+      </div>
+      <div class="summary-row" id="vehicle-summary"></div>
+      <div class="chart-card"><div class="cc-title">Fleet Distance Comparison</div><canvas id="vehicleDistChart"></canvas></div>
+      <div class="detail-panel" id="vehicle-detail">
+        <div class="dp-title" id="vehicle-detail-title">Vehicle Details</div>
+        <div class="detail-grid" id="vehicle-detail-grid"></div>
+      </div>
+      <div class="chart-card" id="vehicleFuelCard" style="display:none"><div class="cc-title">Fuel Consumption</div><canvas id="vehicleFuelChart"></canvas></div>
+      <div class="data-table-wrap">
+        <table class="data-table" style="background:var(--card);border-radius:var(--radius);overflow:hidden;">
+          <thead><tr><th>Vehicle</th><th>Distance</th><th>Avg Speed</th><th>Top Speed</th><th>Fuel (L)</th></tr></thead>
+          <tbody id="vehicleTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ═══ PAGE: FILLING STATION ═══ -->
+    <div class="page" id="page-fuel">
+      <div class="page-header">
+        <h1>⛽ Filling Station</h1>
+        <div style="font-size:12px;color:var(--muted);margin-top:4px;" id="fuel-freshness">◉ Loading…</div>
+      </div>
+      <div class="summary-row" id="fuel-summary"></div>
+      <div class="fuel-tank-container" id="fuelTanks"></div>
+      <div class="chart-card"><div class="cc-title">Sales by Fuel Type (LKR)</div><canvas id="fuelSalesChart"></canvas></div>
+      <div class="chart-card"><div class="cc-title">Sales Breakdown by Payment</div><canvas id="fuelPaymentChart"></canvas></div>
+      <div class="chart-card"><div class="cc-title">Volume Sold (Litres)</div><canvas id="fuelVolumeChart"></canvas></div>
+      <div class="data-table-wrap">
+        <table class="data-table" style="background:var(--card);border-radius:var(--radius);overflow:hidden;">
+          <thead><tr><th>Fuel Type</th><th>Sales (L)</th><th>Sales (LKR)</th><th>Stock (L)</th><th>Tank %</th></tr></thead>
+          <tbody id="fuelTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Mobile Bottom Nav -->
+<div class="bottom-nav">
+  <button class="bn-item active" data-page="bank" onclick="switchPage('bank')"><span>🏦</span><span class="bn-label">Bank</span></button>
+  <button class="bn-item" data-page="cash" onclick="switchPage('cash')"><span>💵</span><span class="bn-label">Cash</span></button>
+  <button class="bn-item" data-page="invoices" onclick="switchPage('invoices')"><span>📄</span><span class="bn-label">Invoices</span></button>
+  <button class="bn-item" data-page="loans" onclick="switchPage('loans')"><span>🏛</span><span class="bn-label">Loans</span></button>
+  <button class="bn-item" data-page="tenders" onclick="switchPage('tenders')"><span>🏭</span><span class="bn-label">Prod</span></button>
+  <button class="bn-item" data-page="vehicles" onclick="switchPage('vehicles')"><span>🚛</span><span class="bn-label">Fleet</span></button>
+  <button class="bn-item" data-page="fuel" onclick="switchPage('fuel')"><span>⛽</span><span class="bn-label">Fuel</span></button>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════
+   SENAKA GROUP — DASHBOARD ENGINE v2
+   ═══════════════════════════════════════════ */
+
+// CONFIG
+let SHEET_ID = localStorage.getItem('senaka_sheet_id') || '18R9Vu3QW__71bTOc9jUi7P9EEUyryusIXDBbN9c52vs';
+let API_KEY  = localStorage.getItem('senaka_api_key') || '';
+
+Chart.defaults.color = '#64748b';
+Chart.defaults.font.family = "Georgia, 'Times New Roman', Times, serif";
+Chart.defaults.font.size = 10;
+Chart.defaults.plugins.legend.labels.boxWidth = 10;
+Chart.defaults.plugins.legend.labels.padding = 10;
+const chartInstances = {};
+function destroyChart(id) { if (chartInstances[id]) { chartInstances[id].destroy(); delete chartInstances[id]; } }
+
+let DATA = { bank:[], cash:[], invoices:[], loans:[], tenders:[], vehicles:[], fuel:[], freshness:[] };
+
+// Currency helpers
+const fmt = n => 'Rs. ' + Number(n).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+const fmtShort = n => {
+  const abs = Math.abs(n);
+  if (abs >= 1e6) return (n/1e6).toFixed(1)+'M';
+  if (abs >= 1e3) return (n/1e3).toFixed(0)+'K';
+  return n.toFixed(0);
+};
+
+// Key accessor
+function g(row, ...keys) { for (const k of keys) { if (row[k] !== undefined && row[k] !== '') return row[k]; } return ''; }
+function gn(row, ...keys) { return Number(g(row, ...keys)) || 0; }
+
+// ─── LIVE CLOCK ───
+function updateClock() {
+  const now = new Date();
+  const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const h = String(now.getHours()).padStart(2,'0');
+  const m = String(now.getMinutes()).padStart(2,'0');
+  const s = String(now.getSeconds()).padStart(2,'0');
+  document.getElementById('topClock').textContent =
+    `${h}:${m}:${s}  ${days[now.getDay()]}, ${String(now.getDate()).padStart(2,'0')} ${months[now.getMonth()]} ${now.getFullYear()}`;
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ─── GOOGLE SHEETS FETCH ───
+async function fetchSheet(tabName) {
+  if (!SHEET_ID) return null;
+  const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(tabName)}&t=${Date.now()}`;
+  try {
+    const res = await fetch(url, { cache: 'no-store' });
+    const text = await res.text();
+    const json = JSON.parse(text.substring(text.indexOf('{'), text.lastIndexOf('}')+1));
+    const cols = json.table.cols.map(c => c.label || '');
+    return json.table.rows.map(r => {
+      const obj = {};
+      r.c.forEach((cell, i) => { obj[cols[i]] = cell ? (cell.v !== null ? cell.v : (cell.f || '')) : ''; });
+      return obj;
+    });
+  } catch(e) { console.warn('Fetch error:', tabName, e); return null; }
+}
+
+async function loadAllData() {
+  const results = await Promise.all([
+    fetchSheet('BankPosition'), fetchSheet('CashInHand'), fetchSheet('InvoiceReceivables'),
+    fetchSheet('FinanceLiability'), fetchSheet('TenderProduction'), fetchSheet('VehicleFleet'),
+    fetchSheet('FillingStation'), fetchSheet('DataFreshness')
+  ]);
+  const [bank,cash,inv,loans,tenders,vehicles,fuel,freshness] = results;
+  if (bank) DATA.bank=bank; if (cash) DATA.cash=cash; if (inv) DATA.invoices=inv;
+  if (loans) DATA.loans=loans; if (tenders) DATA.tenders=tenders; if (vehicles) DATA.vehicles=vehicles;
+  if (fuel) DATA.fuel=fuel; if (freshness) DATA.freshness=freshness;
+}
+
+// ─── DUMMY DATA ───
+function loadDummyData() {
+  DATA.bank = [
+    {'Bank Name':'BOC Corporate','Account Type':'Current','Account Number':'0002160632','Amount':2450000,'Last Updated':'2026-04-06','Company':'Senaka Builders'},
+    {'Bank Name':'BOC Corporate','Account Type':'Current','Account Number':'0083827037','Amount':-185000,'Last Updated':'2026-04-06','Company':'Senaka Builders'},
+    {'Bank Name':'BOC Independence','Account Type':'Savings','Account Number':'79712655','Amount':3120000,'Last Updated':'2026-04-06','Company':'Senaka Zenn'},
+    {'Bank Name':'BOC Independence','Account Type':'Current','Account Number':'80818733','Amount':890000,'Last Updated':'2026-04-05','Company':'Senaka Zenn'},
+    {'Bank Name':'BOC Bambalapitiya','Account Type':'Current','Account Number':'81250430','Amount':1560000,'Last Updated':'2026-04-06','Company':'Senaka Builders'},
+    {'Bank Name':'Peoples Bank HQ','Account Type':'Current','Account Number':'204100190010383','Amount':4780000,'Last Updated':'2026-04-06','Company':'Senaka Builders'},
+    {'Bank Name':'PB Balangoda (Bata Atha)','Account Type':'Savings','Account Number':'017100340010383','Amount':320000,'Last Updated':'2026-04-05','Company':'Senaka Zenn'},
+    {'Bank Name':'PB Balangoda (Kanabandiara)','Account Type':'Current','Account Number':'017100250010383','Amount':675000,'Last Updated':'2026-04-06','Company':'Senaka Builders'},
+    {'Bank Name':'PB Balangoda (Godagama)','Account Type':'Current','Account Number':'017100160010383','Amount':1250000,'Last Updated':'2026-04-06','Company':'Senaka Builders'},
+    {'Bank Name':'PB Balangoda','Account Type':'Current','Account Number':'017100700010383','Amount':-95000,'Last Updated':'2026-04-04','Company':'Senaka Zenn'},
+    {'Bank Name':'Commercial Balangoda','Account Type':'Current','Account Number':'1820025555','Amount':2890000,'Last Updated':'2026-04-06','Company':'Senaka Builders'},
+    {'Bank Name':'Commercial Kohuwala','Account Type':'Current','Account Number':'1870029393','Amount':1345000,'Last Updated':'2026-04-06','Company':'Senaka Zenn'},
+    {'Bank Name':'DFCC Athurigiriya','Account Type':'Leasing','Account Number':'101000145352','Amount':560000,'Last Updated':'2026-04-05','Company':'Senaka Builders'},
+    {'Bank Name':'Sampath Kollupitiya','Account Type':'Loan','Account Number':'013410001580','Amount':-2340000,'Last Updated':'2026-04-06','Company':'Senaka Builders'},
+    {'Bank Name':'Sampath Gothatuwa','Account Type':'Current','Account Number':'017310000159','Amount':780000,'Last Updated':'2026-04-06','Company':'Senaka Zenn'},
+    {'Bank Name':'Seylan Nawala','Account Type':'Loan','Account Number':'052030414133001','Amount':-1560000,'Last Updated':'2026-04-05','Company':'Senaka Builders'},
+    {'Bank Name':'Seylan Embilipitiya','Account Type':'Current','Account Number':'045004511330001','Amount':435000,'Last Updated':'2026-04-06','Company':'Senaka Zenn'},
+    {'Bank Name':'Seylan Nugegoda','Account Type':'Current','Account Number':'012002448627001','Amount':920000,'Last Updated':'2026-04-06','Company':'Senaka Builders'}
+  ];
+  DATA.cash=[
+    {"Cash Float Name":"Head Office Main Cash","Amount":100000,"Last Updated":"2026-04-06"},
+    {"Cash Float Name":"Head Office Petty Cash","Amount":60000,"Last Updated":"2026-04-06"},
+    {"Cash Float Name":"Godagama - Petty Cash","Amount":55000,"Last Updated":"2026-04-05"},
+    {"Cash Float Name":"Kanabandiara - Petty Cash","Amount":31500,"Last Updated":"2026-04-06"},
+    {"Cash Float Name":"Batatha - Petty Cash","Amount":27200,"Last Updated":"2026-04-05"},
+    {"Cash Float Name":"Embilipitiya - Petty Cash","Amount":12450,"Last Updated":"2026-04-04"}
+  ];
+  DATA.invoices=[
+    {"Invoice Number":"INV-2026-001","Invoice Date":"2026-01-15","Invoice Amount":3500000,"Age Days":81,"Tender No":"T-2025-045","Pole Type":"9m PSC","Manufactured Location":"Godagama","Tender Qty":150,"Client Ref":"CEB/NW/2025/087"},
+    {"Invoice Number":"INV-2026-002","Invoice Date":"2026-01-28","Invoice Amount":2800000,"Age Days":68,"Tender No":"T-2025-045","Pole Type":"9m PSC","Manufactured Location":"Godagama","Tender Qty":120,"Client Ref":"CEB/NW/2025/087"},
+    {"Invoice Number":"INV-2026-003","Invoice Date":"2026-02-10","Invoice Amount":4200000,"Age Days":55,"Tender No":"T-2025-052","Pole Type":"11m PSC","Manufactured Location":"Kanabandiara","Tender Qty":200,"Client Ref":"CEB/SP/2025/102"},
+    {"Invoice Number":"INV-2026-004","Invoice Date":"2026-02-20","Invoice Amount":1900000,"Age Days":45,"Tender No":"T-2025-052","Pole Type":"11m PSC","Manufactured Location":"Kanabandiara","Tender Qty":80,"Client Ref":"CEB/SP/2025/102"},
+    {"Invoice Number":"INV-2026-005","Invoice Date":"2026-03-01","Invoice Amount":5600000,"Age Days":36,"Tender No":"T-2026-003","Pole Type":"7.5m PSC","Manufactured Location":"Batatha","Tender Qty":300,"Client Ref":"LECO/WP/2026/011"},
+    {"Invoice Number":"INV-2026-006","Invoice Date":"2026-03-05","Invoice Amount":3100000,"Age Days":32,"Tender No":"T-2026-003","Pole Type":"7.5m PSC","Manufactured Location":"Batatha","Tender Qty":180,"Client Ref":"LECO/WP/2026/011"},
+    {"Invoice Number":"INV-2026-007","Invoice Date":"2026-03-12","Invoice Amount":2400000,"Age Days":25,"Tender No":"T-2026-007","Pole Type":"9m PSC","Manufactured Location":"Embilipitiya","Tender Qty":100,"Client Ref":"CEB/UVA/2026/015"},
+    {"Invoice Number":"INV-2026-008","Invoice Date":"2026-03-18","Invoice Amount":6800000,"Age Days":19,"Tender No":"T-2026-007","Pole Type":"9m PSC","Manufactured Location":"Embilipitiya","Tender Qty":250,"Client Ref":"CEB/UVA/2026/015"},
+    {"Invoice Number":"INV-2026-009","Invoice Date":"2026-03-25","Invoice Amount":1500000,"Age Days":12,"Tender No":"T-2026-010","Pole Type":"11m PSC","Manufactured Location":"Godagama","Tender Qty":60,"Client Ref":"CEB/CP/2026/022"},
+    {"Invoice Number":"INV-2026-010","Invoice Date":"2026-04-01","Invoice Amount":4100000,"Age Days":5,"Tender No":"T-2026-010","Pole Type":"11m PSC","Manufactured Location":"Godagama","Tender Qty":175,"Client Ref":"CEB/CP/2026/022"}
+  ];
+  DATA.loans=[
+    {"Bank Name":"Sampath Kollupitiya","Loan Account No":"013410001580","Loan Granted Amount":15000000,"Granted Date":"2024-03-15","Age Days":753,"Capital Outstanding":9800000,"Monthly Installment":425000,"Loan Type":"Term Loan"},
+    {"Bank Name":"Seylan Nawala","Loan Account No":"052030414133001","Loan Granted Amount":8000000,"Granted Date":"2024-08-20","Age Days":595,"Capital Outstanding":5600000,"Monthly Installment":280000,"Loan Type":"Term Loan"},
+    {"Bank Name":"DFCC Athurigiriya","Loan Account No":"101000145352","Loan Granted Amount":12000000,"Granted Date":"2025-01-10","Age Days":452,"Capital Outstanding":10200000,"Monthly Installment":350000,"Loan Type":"Leasing"},
+    {"Bank Name":"BOC Corporate","Loan Account No":"0083827037-LN","Loan Granted Amount":20000000,"Granted Date":"2023-11-01","Age Days":888,"Capital Outstanding":8500000,"Monthly Installment":520000,"Loan Type":"Term Loan"},
+    {"Bank Name":"Commercial Balangoda","Loan Account No":"1820025555-OD","Loan Granted Amount":5000000,"Granted Date":"2025-06-01","Age Days":310,"Capital Outstanding":3200000,"Monthly Installment":0,"Loan Type":"Overdraft"},
+    {"Bank Name":"Peoples Bank HQ","Loan Account No":"204100190010383-LN","Loan Granted Amount":10000000,"Granted Date":"2025-02-28","Age Days":403,"Capital Outstanding":7800000,"Monthly Installment":310000,"Loan Type":"Term Loan"}
+  ];
+  DATA.tenders=[
+    {"Site Name":"Kanabandiara","Tender No":"T-2025-045","Pole Type":"9m PSC","Tender Status":"Completed","Tender Qty":500,"Production Start Date":"2025-06-01","Total Qty Casted":500,"Balance To Cast":0,"Remaining Days":0},
+    {"Site Name":"Kanabandiara","Tender No":"T-2025-052","Pole Type":"11m PSC","Tender Status":"On-Going","Tender Qty":400,"Production Start Date":"2025-11-15","Total Qty Casted":280,"Balance To Cast":120,"Remaining Days":45},
+    {"Site Name":"Batatha","Tender No":"T-2026-003","Pole Type":"7.5m PSC","Tender Status":"On-Going","Tender Qty":600,"Production Start Date":"2026-01-10","Total Qty Casted":480,"Balance To Cast":120,"Remaining Days":30},
+    {"Site Name":"Batatha","Tender No":"T-2025-038","Pole Type":"9m PSC","Tender Status":"Completed","Tender Qty":350,"Production Start Date":"2025-04-20","Total Qty Casted":350,"Balance To Cast":0,"Remaining Days":0},
+    {"Site Name":"Embilipitiya","Tender No":"T-2026-007","Pole Type":"9m PSC","Tender Status":"On-Going","Tender Qty":450,"Production Start Date":"2026-02-01","Total Qty Casted":350,"Balance To Cast":100,"Remaining Days":25},
+    {"Site Name":"Embilipitiya","Tender No":"T-2026-012","Pole Type":"11m PSC","Tender Status":"On-Going","Tender Qty":300,"Production Start Date":"2026-03-10","Total Qty Casted":90,"Balance To Cast":210,"Remaining Days":60},
+    {"Site Name":"Godagama","Tender No":"T-2026-010","Pole Type":"11m PSC","Tender Status":"On-Going","Tender Qty":550,"Production Start Date":"2026-02-20","Total Qty Casted":235,"Balance To Cast":315,"Remaining Days":75},
+    {"Site Name":"Godagama","Tender No":"T-2025-041","Pole Type":"7.5m PSC","Tender Status":"Completed","Tender Qty":800,"Production Start Date":"2025-05-01","Total Qty Casted":800,"Balance To Cast":0,"Remaining Days":0},
+    {"Site Name":"Godagama","Tender No":"T-2026-015","Pole Type":"9m PSC","Tender Status":"On-Going","Tender Qty":200,"Production Start Date":"2026-03-25","Total Qty Casted":40,"Balance To Cast":160,"Remaining Days":55}
+  ];
+  DATA.vehicles=[
+    {"Vehicle Number":"LY-1350","Total Distance (km)":185,"Avg Speed (km/h)":42,"Top Speed (km/h)":78,"Start Location":"Godagama","End Location":"Colombo","Total Fuel Consumed (L)":28.5,"Fuel Mileage (km/l)":6.5,"Movement Start":"06:15","Movement End":"18:30","Total Movement Duration":"10h 12m","Total Stoppage Duration":"2h 03m","Fuel Tank Capacity":100,"Start Fuel Level":"82%","End Fuel Level":"45%"},
+    {"Vehicle Number":"LP-6000","Total Distance (km)":210,"Avg Speed (km/h)":38,"Top Speed (km/h)":85,"Start Location":"Balangoda","End Location":"Ratnapura","Total Fuel Consumed (L)":35.0,"Fuel Mileage (km/l)":6.0,"Movement Start":"06:00","Movement End":"17:45","Total Movement Duration":"9h 30m","Total Stoppage Duration":"2h 15m","Fuel Tank Capacity":100,"Start Fuel Level":"90%","End Fuel Level":"48%"},
+    {"Vehicle Number":"LY-0825","Total Distance (km)":142,"Avg Speed (km/h)":35,"Top Speed (km/h)":72,"Start Location":"Embilipitiya","End Location":"Kanabandiara","Total Fuel Consumed (L)":22.8,"Fuel Mileage (km/l)":6.2,"Movement Start":"06:20","Movement End":"16:10","Total Movement Duration":"8h 15m","Total Stoppage Duration":"1h 35m","Fuel Tank Capacity":100,"Start Fuel Level":"75%","End Fuel Level":"38%"},
+    {"Vehicle Number":"LY-4623","Total Distance (km)":298,"Avg Speed (km/h)":45,"Top Speed (km/h)":92,"Start Location":"Colombo","End Location":"Godagama","Total Fuel Consumed (L)":42.6,"Fuel Mileage (km/l)":7.0,"Movement Start":"05:45","Movement End":"19:00","Total Movement Duration":"11h 45m","Total Stoppage Duration":"1h 30m","Fuel Tank Capacity":100,"Start Fuel Level":"95%","End Fuel Level":"32%"},
+    {"Vehicle Number":"LO-1244","Total Distance (km)":95,"Avg Speed (km/h)":28,"Top Speed (km/h)":65,"Start Location":"Batatha","End Location":"Batatha","Total Fuel Consumed (L)":18.2,"Fuel Mileage (km/l)":5.2,"Movement Start":"07:00","Movement End":"15:30","Total Movement Duration":"6h 20m","Total Stoppage Duration":"2h 10m","Fuel Tank Capacity":100,"Start Fuel Level":"60%","End Fuel Level":"35%"},
+    {"Vehicle Number":"ZA-7508","Total Distance (km)":167,"Avg Speed (km/h)":40,"Top Speed (km/h)":80,"Start Location":"Nugegoda","End Location":"Embilipitiya","Total Fuel Consumed (L)":30.1,"Fuel Mileage (km/l)":5.5,"Movement Start":"06:10","Movement End":"17:20","Total Movement Duration":"9h 05m","Total Stoppage Duration":"2h 05m","Fuel Tank Capacity":100,"Start Fuel Level":"85%","End Fuel Level":"42%"},
+    {"Vehicle Number":"LP-5019","Total Distance (km)":220,"Avg Speed (km/h)":44,"Top Speed (km/h)":88,"Start Location":"Godagama","End Location":"Balangoda","Total Fuel Consumed (L)":33.8,"Fuel Mileage (km/l)":6.5,"Movement Start":"05:50","Movement End":"18:15","Total Movement Duration":"10h 35m","Total Stoppage Duration":"1h 50m","Fuel Tank Capacity":100,"Start Fuel Level":"88%","End Fuel Level":"40%"},
+    {"Vehicle Number":"PA-5203","Total Distance (km)":310,"Avg Speed (km/h)":48,"Top Speed (km/h)":95,"Start Location":"Godagama","End Location":"Colombo","Total Fuel Consumed (L)":55.4,"Fuel Mileage (km/l)":5.6,"Movement Start":"05:00","Movement End":"19:30","Total Movement Duration":"12h 15m","Total Stoppage Duration":"2h 15m","Fuel Tank Capacity":200,"Start Fuel Level":"85%","End Fuel Level":"42%"}
+  ];
+  DATA.fuel=[
+    {"Fuel Type":"Petrol 92","Opening Stock (L)":4200,"Receipts (L)":0,"Sales (L)":1850,"Closing Stock (L)":2350,"Sales LKR":677100,"Cash Sales LKR":270840,"Card Sales LKR":142000,"Bank Transfer LKR":67710,"Credit Sales LKR":196550,"Tank Capacity (L)":10000,"Last Updated":"2026-04-06"},
+    {"Fuel Type":"Diesel","Opening Stock (L)":8500,"Receipts (L)":5000,"Sales (L)":2400,"Closing Stock (L)":11100,"Sales LKR":796800,"Cash Sales LKR":318720,"Card Sales LKR":159360,"Bank Transfer LKR":95616,"Credit Sales LKR":223104,"Tank Capacity (L)":15000,"Last Updated":"2026-04-06"},
+    {"Fuel Type":"Euro 3","Opening Stock (L)":3100,"Receipts (L)":0,"Sales (L)":980,"Closing Stock (L)":2120,"Sales LKR":389060,"Cash Sales LKR":155624,"Card Sales LKR":77812,"Bank Transfer LKR":46687,"Credit Sales LKR":108937,"Tank Capacity (L)":8000,"Last Updated":"2026-04-05"},
+    {"Fuel Type":"Extra Mile","Opening Stock (L)":1800,"Receipts (L)":2000,"Sales (L)":650,"Closing Stock (L)":3150,"Sales LKR":271700,"Cash Sales LKR":108680,"Card Sales LKR":54340,"Bank Transfer LKR":32604,"Credit Sales LKR":76076,"Tank Capacity (L)":5000,"Last Updated":"2026-04-06"}
+  ];
+  DATA.freshness=[
+    {"Page Name":"Bank Position","Data Owner":"Sanduni","Last Updated":"2026-04-06 08:45","Status":"Up to Date"},
+    {"Page Name":"Cash in Hand","Data Owner":"Cashier","Last Updated":"2026-04-05 09:20","Status":"Stale - 1 Day"},
+    {"Page Name":"Invoice Receivables","Data Owner":"Billing Dept","Last Updated":"2026-04-06 09:55","Status":"Up to Date"},
+    {"Page Name":"Finance Liability","Data Owner":"Finance Manager","Last Updated":"2026-04-06 08:00","Status":"Up to Date"},
+    {"Page Name":"Tender Production","Data Owner":"Production Manager","Last Updated":"2026-04-06 10:05","Status":"Up to Date"},
+    {"Page Name":"Vehicle Fleet","Data Owner":"Transport Dept","Last Updated":"2026-04-04 07:50","Status":"Stale - 2 Days"},
+    {"Page Name":"Filling Station","Data Owner":"Station Manager","Last Updated":"2026-04-05 07:10","Status":"Stale - 1 Day"}
+  ];
+}
+
+// ═══════════════════════════════════════════
+// BANK POSITION — UPGRADED RENDER
+// ═══════════════════════════════════════════
+function renderBank() {
+  const company = document.getElementById('companySelect').value;
+  let d = DATA.bank;
+  if (company !== 'All') { d = d.filter(r => (g(r,'Company')||'All') === company || !r['Company']); }
+  if (!d.length) return;
+
+  const favorable = d.filter(r => gn(r,'Amount') > 0);
+  const unfavorable = d.filter(r => gn(r,'Amount') < 0);
+  const totalFav = favorable.reduce((s,r) => s + gn(r,'Amount'), 0);
+  const totalUnfav = unfavorable.reduce((s,r) => s + gn(r,'Amount'), 0);
+  const net = totalFav + totalUnfav;
+
+  // Metric cards
+  document.getElementById('bank-metrics').innerHTML = `
+    <div class="metric-card green-card">
+      <div class="mc-top">
+        <div><div class="mc-value">${fmt(totalFav)}</div><div class="mc-label">Total Favorable Bank Balances</div></div>
+        <div class="mc-icon">📈</div>
+      </div>
+    </div>
+    <div class="metric-card red-card">
+      <div class="mc-top">
+        <div><div class="mc-value">${fmt(totalUnfav)}</div><div class="mc-label">Total Unfavorable Bank Balances</div></div>
+        <div class="mc-icon">📉</div>
+      </div>
+    </div>
+    <div class="metric-card ${net>=0?'blue-card':'red-card'}">
+      <div class="mc-top">
+        <div><div class="mc-value">${fmt(net)}</div><div class="mc-label">Net Bank Position</div></div>
+        <div class="mc-icon">⚖️</div>
+      </div>
+    </div>
+    <div class="metric-card purple-card">
+      <div class="mc-top">
+        <div><div class="mc-value">${d.length}</div><div class="mc-label">Number of Bank Accounts</div></div>
+        <div class="mc-icon">🏦</div>
+      </div>
+    </div>
+  `;
+
+  // Table
+  document.getElementById('bank-table-count').textContent = d.length + ' accounts';
+  // Sort: unfavorable first (most negative), then by amount desc
+  const sorted = [...d].sort((a,b) => gn(b,'Amount') - gn(a,'Amount'));
+  document.getElementById('bankTableBody').innerHTML = sorted.map(r => {
+    const amt = gn(r,'Amount');
+    const badge = amt < 0 ? '<span class="badge bad">Overdrawn</span>' : '<span class="badge good">Active</span>';
+    const accType = g(r,'Account Type');
+    const typeBadge = accType === 'Loan' || accType === 'Leasing'
+      ? `<span class="badge purple">${accType}</span>`
+      : `<span class="badge info">${accType}</span>`;
+    return `<tr>
+      <td><strong>${g(r,'Bank Name')}</strong></td>
+      <td>${typeBadge}</td>
+      <td style="font-family:var(--font-mono);font-size:11px;color:var(--muted2)">${g(r,'Account Number')}</td>
+      <td class="amt ${amt>=0?'pos':'neg'}">${fmt(amt)}</td>
+      <td style="font-size:11px;color:var(--muted2)">${g(r,'Last Updated')}</td>
+      <td>${badge}</td>
+    </tr>`;
+  }).join('');
+
+  // Log bar chart (horizontal, sorted)
+  const chartData = [...d].sort((a,b) => gn(a,'Amount') - gn(b,'Amount'));
+  const logAmounts = chartData.map(r => {
+    const amt = gn(r,'Amount');
+    if (amt === 0) return 0;
+    return Math.sign(amt) * Math.log10(Math.abs(amt) + 1);
+  });
+  const absAmounts = chartData.map(r => Math.abs(gn(r,'Amount')));
+  const colors = chartData.map(r => gn(r,'Amount') < 0 ? 'rgba(248,113,113,0.75)' : 'rgba(59,130,246,0.7)');
+  const borderColors = chartData.map(r => gn(r,'Amount') < 0 ? '#f87171' : '#3b82f6');
+
+  destroyChart('bankLogBarChart');
+  chartInstances['bankLogBarChart'] = new Chart(document.getElementById('bankLogBarChart'), {
+    type: 'bar',
+    data: {
+      labels: chartData.map(r => g(r,'Bank Name').replace(' (','\n(')),
+      datasets: [{
+        data: logAmounts,
+        backgroundColor: colors,
+        borderColor: borderColors,
+        borderWidth: 1,
+        borderRadius: 3,
+        label: 'Balance (LKR — log scale)'
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      plugins: {
+        legend: { display: true, position: 'top' },
+        tooltip: {
+          callbacks: {
+            label: (ctx) => {
+              const real = gn(chartData[ctx.dataIndex],'Amount');
+              return ' ' + fmt(real);
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: { color: 'rgba(124,58,237,0.08)' },
+          ticks: {
+            callback: (v) => {
+              if (v === 0) return '0';
+              const real = Math.sign(v) * (Math.pow(10, Math.abs(v)) - 1);
+              return fmtShort(real);
+            }
+          }
+        },
+        y: { grid: { display: false }, ticks: { font: { size: 9 } } }
+      }
+    }
+  });
+
+  // Bank distribution doughnut
+  const bankGroups = {};
+  d.forEach(r => {
+    const name = g(r,'Bank Name').split(' ')[0];
+    bankGroups[name] = (bankGroups[name]||0) + Math.abs(gn(r,'Amount'));
+  });
+  destroyChart('bankDistChart');
+  chartInstances['bankDistChart'] = new Chart(document.getElementById('bankDistChart'), {
+    type: 'doughnut',
+    data: {
+      labels: Object.keys(bankGroups),
+      datasets: [{ data: Object.values(bankGroups), backgroundColor: ['#f59e0b','#3b82f6','#7c3aed','#34d399','#f87171','#06b6d4'], borderWidth: 0 }]
+    },
+    options: { cutout: '68%', plugins: { legend: { position: 'bottom' } } }
+  });
+
+  // Type mix
+  const typeGroups = {};
+  d.forEach(r => { const t = g(r,'Account Type'); typeGroups[t] = (typeGroups[t]||0) + Math.abs(gn(r,'Amount')); });
+  destroyChart('bankTypeChart');
+  chartInstances['bankTypeChart'] = new Chart(document.getElementById('bankTypeChart'), {
+    type: 'doughnut',
+    data: { labels: Object.keys(typeGroups), datasets: [{ data: Object.values(typeGroups), backgroundColor: ['#2563eb','#7c3aed','#34d399','#fbbf24','#f87171'], borderWidth:0 }] },
+    options: { cutout:'65%', plugins:{ legend:{position:'bottom'} } }
+  });
+
+  // Credit vs Debit
+  destroyChart('bankCreditDebit');
+  chartInstances['bankCreditDebit'] = new Chart(document.getElementById('bankCreditDebit'), {
+    type: 'doughnut',
+    data: { labels:['Favorable','Unfavorable'], datasets:[{ data:[totalFav, Math.abs(totalUnfav)], backgroundColor:['#34d399','#f87171'], borderWidth:0 }] },
+    options: { cutout:'65%', plugins:{ legend:{position:'bottom'} } }
+  });
+}
+
+// ═══════════════════════════════════════════
+// OTHER PAGE RENDERS (preserved from original)
+// ═══════════════════════════════════════════
+function renderCash() {
+  const d = DATA.cash; if (!d.length) return;
+  const total = d.reduce((s,r) => s + gn(r,'Amount'), 0);
+  document.getElementById('cash-summary').innerHTML = `
+    <div class="summary-card purple"><div class="sc-label">Total Cash in Hand</div><div class="sc-value amt pos">${fmt(total)}</div><div class="sc-sub">${d.length} floats</div></div>
+    <div class="summary-card green"><div class="sc-label">Largest Float</div><div class="sc-value amt">${fmt(Math.max(...d.map(r=>gn(r,'Amount'))))}</div></div>
+  `;
+  document.getElementById('cashTableBody').innerHTML = d.map(r =>
+    `<tr><td>${g(r,'Cash Float Name')}</td><td class="amt pos">${fmt(gn(r,'Amount'))}</td><td style="font-size:10px">${g(r,'Last Updated')}</td></tr>`
+  ).join('');
+  destroyChart('cashDonut');
+  chartInstances['cashDonut'] = new Chart(document.getElementById('cashDonut'), { type:'doughnut', data:{ labels:d.map(r=>g(r,'Cash Float Name')), datasets:[{data:d.map(r=>gn(r,'Amount')),backgroundColor:['#2563eb','#7c3aed','#34d399','#fbbf24','#f87171','#3b82f6'],borderWidth:0}]}, options:{cutout:'60%',plugins:{legend:{position:'bottom'}}} });
+  destroyChart('cashBarChart');
+  chartInstances['cashBarChart'] = new Chart(document.getElementById('cashBarChart'), { type:'bar', data:{ labels:d.map(r=>g(r,'Cash Float Name')), datasets:[{data:d.map(r=>gn(r,'Amount')),backgroundColor:'rgba(167,139,250,0.6)',borderRadius:4}]}, options:{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{grid:{color:'rgba(124,58,237,0.1)'},ticks:{callback:v=>fmtShort(v)}},y:{grid:{display:false}}}} });
+  document.getElementById('cash-freshness').textContent = '◉ As at Today';
+}
+
+function renderInvoices() {
+  const d = DATA.invoices; if (!d.length) return;
+  const total = d.reduce((s,r) => s + gn(r,'Invoice Amount'), 0);
+  const ages = {a:0,b:0,c:0,d:0};
+  d.forEach(r => { const age=gn(r,'Age Days'),amt=gn(r,'Invoice Amount'); if(age<=30)ages.a+=amt; else if(age<=60)ages.b+=amt; else if(age<=90)ages.c+=amt; else ages.d+=amt; });
+  document.getElementById('inv-summary').innerHTML = `
+    <div class="summary-card blue"><div class="sc-label">Total Receivables</div><div class="sc-value">${fmt(total)}</div><div class="sc-sub">${d.length} invoices</div></div>
+    <div class="summary-card green"><div class="sc-label">0-30 Days</div><div class="sc-value">${fmt(ages.a)}</div></div>
+    <div class="summary-card amber"><div class="sc-label">31-60 Days</div><div class="sc-value">${fmt(ages.b)}</div></div>
+    <div class="summary-card red"><div class="sc-label">60+ Days</div><div class="sc-value">${fmt(ages.c+ages.d)}</div></div>
+  `;
+  document.getElementById('invTableBody').innerHTML = d.map((r,i) => {
+    const age=gn(r,'Age Days'); const badge=age>60?'bad':age>30?'warn':'good'; const label=age>60?'Overdue':age>30?'Aging':'Current';
+    return `<tr onclick="showInvoiceDetail(${i})"><td>${g(r,'Invoice Number')}</td><td>${g(r,'Invoice Date')}</td><td class="amt">${fmt(gn(r,'Invoice Amount'))}</td><td>${age}d</td><td><span class="badge ${badge}">${label}</span></td></tr>`;
+  }).join('');
+  destroyChart('invAgeChart');
+  chartInstances['invAgeChart'] = new Chart(document.getElementById('invAgeChart'), { type:'bar', data:{ labels:['0-30 Days','31-60 Days','61-90 Days','90+ Days'], datasets:[{data:[ages.a,ages.b,ages.c,ages.d],backgroundColor:['#34d399','#fbbf24','#f87171','#ef4444'],borderRadius:4}]}, options:{plugins:{legend:{display:false}},scales:{y:{grid:{color:'rgba(124,58,237,0.1)'},ticks:{callback:v=>fmtShort(v)}},x:{grid:{display:false}}}} });
+  const tg={}; d.forEach(r=>{const t=g(r,'Tender No');tg[t]=(tg[t]||0)+gn(r,'Invoice Amount');});
+  destroyChart('invTenderChart');
+  chartInstances['invTenderChart'] = new Chart(document.getElementById('invTenderChart'), { type:'doughnut', data:{labels:Object.keys(tg),datasets:[{data:Object.values(tg),backgroundColor:['#2563eb','#7c3aed','#34d399','#fbbf24','#f87171'],borderWidth:0}]}, options:{cutout:'60%',plugins:{legend:{position:'bottom'}}} });
+  document.getElementById('inv-freshness').textContent = '◉ As at Today';
+}
+function showInvoiceDetail(i) {
+  const r=DATA.invoices[i]; const panel=document.getElementById('inv-detail');
+  document.getElementById('inv-detail-title').textContent=g(r,'Invoice Number')+' — Details';
+  document.getElementById('inv-detail-grid').innerHTML=[['Tender No',g(r,'Tender No')],['Pole Type',g(r,'Pole Type')],['Mfg Location',g(r,'Manufactured Location')],['Tender Qty',g(r,'Tender Qty')],['Client Ref',g(r,'Client Ref')],['Age',gn(r,'Age Days')+'d'],['Amount',fmt(gn(r,'Invoice Amount'))],['Date',g(r,'Invoice Date')]].map(([l,v])=>`<div class="dg-item"><div class="dg-label">${l}</div><div class="dg-value">${v}</div></div>`).join('');
+  panel.classList.add('show');
+}
+
+function renderLoans() {
+  const d=DATA.loans; if(!d.length) return;
+  const tg=d.reduce((s,r)=>s+gn(r,'Loan Granted Amount'),0), to=d.reduce((s,r)=>s+gn(r,'Capital Outstanding'),0);
+  document.getElementById('loan-summary').innerHTML=`<div class="summary-card red"><div class="sc-label">Total Outstanding</div><div class="sc-value">${fmt(to)}</div></div><div class="summary-card blue"><div class="sc-label">Total Granted</div><div class="sc-value">${fmt(tg)}</div></div><div class="summary-card green"><div class="sc-label">Total Repaid</div><div class="sc-value">${fmt(tg-to)}</div><div class="sc-sub">${((( tg-to)/tg)*100).toFixed(1)}% repaid</div></div>`;
+  document.getElementById('loanTableBody').innerHTML=d.map((r,i)=>`<tr onclick="showLoanDetail(${i})"><td>${g(r,'Bank Name')}</td><td style="font-size:10px">${g(r,'Loan Account No')}</td><td class="amt">${fmt(gn(r,'Loan Granted Amount'))}</td><td class="amt neg">${fmt(gn(r,'Capital Outstanding'))}</td><td>${gn(r,'Age Days')}d</td></tr>`).join('');
+  destroyChart('loanRepayChart');
+  chartInstances['loanRepayChart']=new Chart(document.getElementById('loanRepayChart'),{type:'bar',data:{labels:d.map(r=>g(r,'Bank Name')),datasets:[{label:'Repaid',data:d.map(r=>gn(r,'Loan Granted Amount')-gn(r,'Capital Outstanding')),backgroundColor:'rgba(52,211,153,0.6)',borderRadius:4},{label:'Outstanding',data:d.map(r=>gn(r,'Capital Outstanding')),backgroundColor:'rgba(248,113,113,0.6)',borderRadius:4}]},options:{plugins:{legend:{position:'top'}},scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,grid:{color:'rgba(124,58,237,0.1)'},ticks:{callback:v=>fmtShort(v)}}}}});
+  destroyChart('loanPieChart');
+  chartInstances['loanPieChart']=new Chart(document.getElementById('loanPieChart'),{type:'doughnut',data:{labels:d.map(r=>g(r,'Bank Name')),datasets:[{data:d.map(r=>gn(r,'Capital Outstanding')),backgroundColor:['#2563eb','#7c3aed','#34d399','#fbbf24','#f87171','#3b82f6'],borderWidth:0}]},options:{cutout:'60%',plugins:{legend:{position:'bottom'}}}});
+  document.getElementById('loan-freshness').textContent='◉ As at Today';
+}
+function showLoanDetail(i) {
+  const r=DATA.loans[i]; const granted=gn(r,'Loan Granted Amount'),outstanding=gn(r,'Capital Outstanding'),repaid=granted-outstanding,pct=((repaid/granted)*100).toFixed(1);
+  const panel=document.getElementById('loan-detail');
+  document.getElementById('loan-detail-title').textContent=g(r,'Bank Name')+' — Loan Details';
+  document.getElementById('loan-detail-grid').innerHTML=[['Loan Account',g(r,'Loan Account No')],['Loan Type',g(r,'Loan Type')],['Granted Amount',fmt(granted)],['Granted Date',g(r,'Granted Date')],['Outstanding',fmt(outstanding)],['Installment',fmt(gn(r,'Monthly Installment'))],['Total Repaid',fmt(repaid)],['Age',gn(r,'Age Days')+'d']].map(([l,v])=>`<div class="dg-item"><div class="dg-label">${l}</div><div class="dg-value">${v}</div></div>`).join('');
+  document.getElementById('loan-detail-progress').style.width=pct+'%';
+  document.getElementById('loan-detail-pct').textContent=pct+'% repaid';
+  panel.classList.add('show');
+}
+
+let tenderSiteFilter='All', tenderStatusFilter='All';
+function renderTenders() {
+  const d=DATA.tenders; if(!d.length) return;
+  const sites=['All',...new Set(d.map(r=>g(r,'Site Name')))];
+  document.getElementById('tenderSiteFilter').innerHTML=sites.map(s=>`<button class="filter-btn ${s===tenderSiteFilter?'active':''}" onclick="tenderSiteFilter='${s}';renderTenders()">${s}</button>`).join('');
+  document.getElementById('tenderStatusFilter').innerHTML=['All','On-Going','Completed'].map(s=>`<button class="filter-btn ${s===tenderStatusFilter?'active':''}" onclick="tenderStatusFilter='${s}';renderTenders()">${s}</button>`).join('');
+  const filtered=d.filter(r=>(tenderSiteFilter==='All'||g(r,'Site Name')===tenderSiteFilter)&&(tenderStatusFilter==='All'||g(r,'Tender Status')===tenderStatusFilter));
+  const tq=filtered.reduce((s,r)=>s+gn(r,'Tender Qty'),0),tc=filtered.reduce((s,r)=>s+gn(r,'Total Qty Casted'),0);
+  document.getElementById('tender-summary').innerHTML=`<div class="summary-card blue"><div class="sc-label">Total Tender Qty</div><div class="sc-value">${tq.toLocaleString()}</div></div><div class="summary-card green"><div class="sc-label">Total Casted</div><div class="sc-value">${tc.toLocaleString()}</div><div class="sc-sub">${tq?((tc/tq)*100).toFixed(0):'0'}%</div></div><div class="summary-card amber"><div class="sc-label">Balance</div><div class="sc-value">${(tq-tc).toLocaleString()}</div></div>`;
+  document.getElementById('tenderTableBody').innerHTML=filtered.map((r,i)=>{const pct=gn(r,'Tender Qty')?((gn(r,'Total Qty Casted')/gn(r,'Tender Qty'))*100).toFixed(0):0;const status=g(r,'Tender Status');return `<tr onclick="showTenderDetail(${d.indexOf(r)})"><td>${g(r,'Site Name')}</td><td>${g(r,'Tender No')}</td><td>${g(r,'Pole Type')}</td><td><span class="badge ${status==='Completed'?'good':'info'}">${status}</span></td><td><div class="progress-bar" style="width:80px;display:inline-block;vertical-align:middle"><div class="fill" style="width:${pct}%;background:${status==='Completed'?'var(--good)':'var(--accent)'}"></div></div> ${pct}%</td></tr>`;}).join('');
+  destroyChart('tenderProgressChart');
+  chartInstances['tenderProgressChart']=new Chart(document.getElementById('tenderProgressChart'),{type:'bar',data:{labels:filtered.map(r=>g(r,'Tender No')),datasets:[{label:'Casted',data:filtered.map(r=>gn(r,'Total Qty Casted')),backgroundColor:'rgba(52,211,153,0.7)',borderRadius:4},{label:'Remaining',data:filtered.map(r=>gn(r,'Balance To Cast')),backgroundColor:'rgba(100,116,139,0.4)',borderRadius:4}]},options:{plugins:{legend:{position:'top'}},scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,grid:{color:'rgba(124,58,237,0.1)'}}}}});
+  document.getElementById('tender-freshness').textContent='◉ As at Today';
+}
+function showTenderDetail(i) {
+  const r=DATA.tenders[i];const pct=gn(r,'Tender Qty')?((gn(r,'Total Qty Casted')/gn(r,'Tender Qty'))*100).toFixed(1):0;
+  document.getElementById('tender-detail-title').textContent=g(r,'Tender No')+' — '+g(r,'Site Name');
+  document.getElementById('tender-detail-grid').innerHTML=[['Pole Type',g(r,'Pole Type')],['Status',g(r,'Tender Status')],['Tender Qty',gn(r,'Tender Qty')],['Casted',gn(r,'Total Qty Casted')],['Balance',gn(r,'Balance To Cast')],['Remaining Days',gn(r,'Remaining Days')],['Start Date',g(r,'Production Start Date')],['Site',g(r,'Site Name')]].map(([l,v])=>`<div class="dg-item"><div class="dg-label">${l}</div><div class="dg-value">${v}</div></div>`).join('');
+  document.getElementById('tender-detail-progress').style.width=pct+'%';
+  document.getElementById('tender-detail-pct').textContent=pct+'% complete';
+  document.getElementById('tender-detail').classList.add('show');
+}
+
+function renderVehicles() {
+  const d=DATA.vehicles; if(!d.length) return;
+  const sel=document.getElementById('vehicleSelect');
+  if(sel.options.length<=1){d.forEach(r=>{const o=document.createElement('option');o.value=g(r,'Vehicle Number');o.textContent=g(r,'Vehicle Number');sel.appendChild(o);});}
+  const td=d.reduce((s,r)=>s+gn(r,'Total Distance (km)'),0),tf=d.reduce((s,r)=>s+gn(r,'Total Fuel Consumed (L)'),0);
+  document.getElementById('vehicle-summary').innerHTML=`<div class="summary-card blue"><div class="sc-label">Fleet Distance</div><div class="sc-value">${td.toLocaleString()} km</div><div class="sc-sub">${d.length} vehicles</div></div><div class="summary-card purple"><div class="sc-label">Total Fuel</div><div class="sc-value">${tf.toFixed(0)} L</div></div><div class="summary-card green"><div class="sc-label">Avg Mileage</div><div class="sc-value">${(td/tf).toFixed(1)} km/L</div></div>`;
+  document.getElementById('vehicleTableBody').innerHTML=d.map(r=>`<tr onclick="document.getElementById('vehicleSelect').value='${g(r,'Vehicle Number')}';renderVehicleDetail()"><td>${g(r,'Vehicle Number')}</td><td>${gn(r,'Total Distance (km)')} km</td><td>${gn(r,'Avg Speed (km/h)')} km/h</td><td>${gn(r,'Top Speed (km/h)')} km/h</td><td>${gn(r,'Total Fuel Consumed (L)')} L</td></tr>`).join('');
+  destroyChart('vehicleDistChart');
+  chartInstances['vehicleDistChart']=new Chart(document.getElementById('vehicleDistChart'),{type:'bar',data:{labels:d.map(r=>g(r,'Vehicle Number')),datasets:[{data:d.map(r=>gn(r,'Total Distance (km)')),backgroundColor:'rgba(37,99,235,0.6)',borderRadius:4}]},options:{plugins:{legend:{display:false}},scales:{y:{grid:{color:'rgba(124,58,237,0.1)'}},x:{grid:{display:false}}}}});
+  document.getElementById('vehicle-freshness').textContent='◉ Previous Day (2026-04-05)';
+}
+function renderVehicleDetail() {
+  const vn=document.getElementById('vehicleSelect').value;const panel=document.getElementById('vehicle-detail');const fuelCard=document.getElementById('vehicleFuelCard');
+  if(!vn){panel.classList.remove('show');fuelCard.style.display='none';return;}
+  const r=DATA.vehicles.find(v=>g(v,'Vehicle Number')===vn);if(!r)return;
+  document.getElementById('vehicle-detail-title').textContent=vn+' — Details';
+  document.getElementById('vehicle-detail-grid').innerHTML=[['Distance',gn(r,'Total Distance (km)')+' km'],['Avg Speed',gn(r,'Avg Speed (km/h)')+' km/h'],['Top Speed',gn(r,'Top Speed (km/h)')+' km/h'],['Fuel Consumed',gn(r,'Total Fuel Consumed (L)')+' L'],['Mileage',gn(r,'Fuel Mileage (km/l)')+' km/L'],['Start',g(r,'Start Location')],['End',g(r,'End Location')],['Movement',g(r,'Total Movement Duration')],['Stoppage',g(r,'Total Stoppage Duration')],['Start Fuel',g(r,'Start Fuel Level')],['End Fuel',g(r,'End Fuel Level')],['Tank Capacity',gn(r,'Fuel Tank Capacity')+' L']].map(([l,v])=>`<div class="dg-item"><div class="dg-label">${l}</div><div class="dg-value">${v}</div></div>`).join('');
+  panel.classList.add('show');
+  fuelCard.style.display='block';
+  destroyChart('vehicleFuelChart');
+  const sp=parseInt(g(r,'Start Fuel Level'))||0,ep=parseInt(g(r,'End Fuel Level'))||0;
+  chartInstances['vehicleFuelChart']=new Chart(document.getElementById('vehicleFuelChart'),{type:'bar',data:{labels:['Start Fuel %','End Fuel %','Consumed (L)'],datasets:[{data:[sp,ep,gn(r,'Total Fuel Consumed (L)')],backgroundColor:['#34d399','#f87171','#fbbf24'],borderRadius:4}]},options:{plugins:{legend:{display:false}},scales:{y:{grid:{color:'rgba(124,58,237,0.1)'}},x:{grid:{display:false}}}}});
+}
+
+function renderFuel() {
+  const d=DATA.fuel; if(!d.length) return;
+  const tsl=d.reduce((s,r)=>s+gn(r,'Sales LKR'),0),tl=d.reduce((s,r)=>s+gn(r,'Sales (L)','Sales'),0);
+  document.getElementById('fuel-summary').innerHTML=`<div class="summary-card blue"><div class="sc-label">Total Sales</div><div class="sc-value">${fmt(tsl)}</div></div><div class="summary-card purple"><div class="sc-label">Volume Sold</div><div class="sc-value">${tl.toLocaleString()} L</div></div><div class="summary-card green"><div class="sc-label">Fuel Types</div><div class="sc-value">${d.length}</div></div>`;
+  document.getElementById('fuelTanks').innerHTML=d.map(r=>{const cl=gn(r,'Closing Stock (L)'),cap=gn(r,'Tank Capacity (L)'),pct=cap?((cl/cap)*100).toFixed(0):0,color=pct>50?'#34d399':pct>25?'#fbbf24':'#f87171';return `<div class="fuel-tank"><div class="tank-body"><div class="tank-fill" style="height:${pct}%;background:${color};opacity:0.7"></div></div><div class="tank-pct">${pct}%</div><div class="tank-label">${g(r,'Fuel Type')}</div></div>`;}).join('');
+  document.getElementById('fuelTableBody').innerHTML=d.map(r=>{const pct=gn(r,'Tank Capacity (L)')?((gn(r,'Closing Stock (L)')/gn(r,'Tank Capacity (L)'))*100).toFixed(0):0;return `<tr><td>${g(r,'Fuel Type')}</td><td>${gn(r,'Sales (L)','Sales').toLocaleString()}</td><td>${fmt(gn(r,'Sales LKR'))}</td><td>${gn(r,'Closing Stock (L)').toLocaleString()}</td><td><div class="progress-bar" style="width:60px;display:inline-block;vertical-align:middle"><div class="fill" style="width:${pct}%;background:${pct>50?'var(--good)':pct>25?'var(--warn)':'var(--critical)'}"></div></div> ${pct}%</td></tr>`;}).join('');
+  destroyChart('fuelSalesChart');
+  chartInstances['fuelSalesChart']=new Chart(document.getElementById('fuelSalesChart'),{type:'bar',data:{labels:d.map(r=>g(r,'Fuel Type')),datasets:[{data:d.map(r=>gn(r,'Sales LKR')),backgroundColor:['#2563eb','#7c3aed','#34d399','#fbbf24'],borderRadius:4}]},options:{plugins:{legend:{display:false}},scales:{y:{grid:{color:'rgba(124,58,237,0.1)'},ticks:{callback:v=>fmtShort(v)}},x:{grid:{display:false}}}}});
+  const c1=d.reduce((s,r)=>s+gn(r,'Cash Sales LKR'),0),c2=d.reduce((s,r)=>s+gn(r,'Card Sales LKR'),0),c3=d.reduce((s,r)=>s+gn(r,'Bank Transfer LKR'),0),c4=d.reduce((s,r)=>s+gn(r,'Credit Sales LKR'),0);
+  destroyChart('fuelPaymentChart');
+  chartInstances['fuelPaymentChart']=new Chart(document.getElementById('fuelPaymentChart'),{type:'doughnut',data:{labels:['Cash','Card','Bank Transfer','Credit'],datasets:[{data:[c1,c2,c3,c4],backgroundColor:['#34d399','#2563eb','#7c3aed','#f87171'],borderWidth:0}]},options:{cutout:'60%',plugins:{legend:{position:'bottom'}}}});
+  destroyChart('fuelVolumeChart');
+  chartInstances['fuelVolumeChart']=new Chart(document.getElementById('fuelVolumeChart'),{type:'bar',data:{labels:d.map(r=>g(r,'Fuel Type')),datasets:[{data:d.map(r=>gn(r,'Sales (L)','Sales')),backgroundColor:'rgba(167,139,250,0.6)',borderRadius:4}]},options:{plugins:{legend:{display:false}},scales:{y:{grid:{color:'rgba(124,58,237,0.1)'}},x:{grid:{display:false}}}}});
+  document.getElementById('fuel-freshness').textContent='◉ Previous Day (2026-04-05)';
+}
+
+// ─── DATA FRESHNESS SIDEBAR ───
+function renderFreshness() {
+  const d = DATA.freshness;
+  if (!d.length) return;
+  const icons = { 'Up to Date':'ok', 'Stale - 1 Day':'warn', 'Stale - 2 Days':'bad' };
+  document.getElementById('freshnessList').innerHTML = d.map(r => {
+    const status = g(r,'Status'); const cls = icons[status] || 'ok';
+    const updated = g(r,'Last Updated');
+    return `<div class="freshness-item"><div class="dot ${cls}"></div><span class="fi-label">${g(r,'Page Name')}</span><span class="fi-time">${updated.split(' ')[0]||''}</span></div>`;
+  }).join('');
+
+  // Show staleness badges on nav items
+  const cashStale = d.find(r => g(r,'Page Name') === 'Cash in Hand');
+  const vehicleStale = d.find(r => g(r,'Page Name') === 'Vehicle Fleet');
+  if (cashStale && g(cashStale,'Status').includes('Stale')) {
+    document.getElementById('cash-stale-badge').style.display = 'inline-flex';
+    document.getElementById('cash-stale-badge').textContent = g(cashStale,'Status').replace('Stale - ','');
+  }
+  if (vehicleStale && g(vehicleStale,'Status').includes('Stale')) {
+    document.getElementById('vehicle-stale-badge').style.display = 'inline-flex';
+    document.getElementById('vehicle-stale-badge').textContent = g(vehicleStale,'Status').replace('Stale - ','');
+  }
+
+  // Update bank data owner
+  const bankFresh = d.find(r => g(r,'Page Name') === 'Bank Position');
+  if (bankFresh) {
+    const owner = g(bankFresh,'Data Owner');
+    if (owner) document.getElementById('bank-owner').textContent = owner;
+    const status = g(bankFresh,'Status');
+    const pill = document.getElementById('bank-status-pill');
+    if (status.includes('Stale')) {
+      pill.className = 'status-pill warn';
+      pill.textContent = '● ' + status;
+    } else {
+      pill.className = 'status-pill ok';
+      pill.textContent = '● Up to Date';
+    }
+  }
+
+  document.getElementById('lastRefresh').textContent = 'Refreshed: ' + new Date().toLocaleTimeString();
+}
+
+// ─── NAVIGATION ───
+function switchPage(page) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.page===page));
+  document.querySelectorAll('.bn-item').forEach(n=>n.classList.toggle('active',n.dataset.page===page));
+  if (window.innerWidth < 900) toggleSidebar(true);
+  document.querySelectorAll('.detail-panel').forEach(p=>p.classList.remove('show'));
+}
+
+function toggleSidebar(forceClose) {
+  // On mobile: slide sidebar in/out. On desktop: sidebar is always shown.
+}
+
+function openConfig() { document.getElementById('configModal').classList.add('show'); document.getElementById('sheetIdInput').value=SHEET_ID; document.getElementById('apiKeyInput').value=API_KEY; }
+function closeConfig() { document.getElementById('configModal').classList.remove('show'); }
+function saveConfig() {
+  SHEET_ID=document.getElementById('sheetIdInput').value.trim();
+  API_KEY=document.getElementById('apiKeyInput').value.trim();
+  localStorage.setItem('senaka_sheet_id',SHEET_ID);
+  localStorage.setItem('senaka_api_key',API_KEY);
+  closeConfig(); init();
+}
+
+// ─── INIT ───
+async function init() {
+  if (SHEET_ID) { await loadAllData(); }
+  else { loadDummyData(); }
+  renderBank();
+  renderCash();
+  renderInvoices();
+  renderLoans();
+  renderTenders();
+  renderVehicles();
+  renderFuel();
+  renderFreshness();
+  document.getElementById('loading-screen').classList.add('hide');
+  setTimeout(()=>{ document.getElementById('loading-screen').style.display='none'; },600);
+}
+
+init();
+</script>
+</body>
+</html>
